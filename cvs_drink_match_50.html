@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CVS DrinkMatch 50 - 대학생 편의점 인기 캔·병·페트 음료 50종 가중치 추천기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #ffffff;
+      border: 2.5px solid #4f46e5;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      box-shadow: 0 3px 8px rgba(79, 70, 229, 0.35);
+    }
+    .weight-slider::-webkit-slider-thumb {
+      border-color: #059669;
+    }
+    .weight-slider::-webkit-slider-thumb:hover {
+      box-shadow: 0 3px 8px rgba(5, 150, 105, 0.35);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+          🏪
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+            편의점 인기 음료 Pick 50 <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">캔 · 병 · PET 50종</span>
+          </h1>
+          <p class="text-xs text-slate-500 hidden sm:block">단독 음용 인기 음료 선별 · 제로/차/이온/커피/우유·두유 · 비광고 실후기 반영</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm">
+          <span>+ 편의점 음료 추가</span>
+        </button>
+        <button onclick="resetAllControls()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <span>초기화</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    
+    <!-- Quick Campus Convenience Store Presets -->
+    <section class="mb-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span>🏪 대학생 편의점 상황별 빠른 프리셋</span>
+            <span class="text-xs font-normal text-slate-500">(클릭 시 목표 맛 강도와 중요도 가중치가 자동 세팅됩니다)</span>
+          </h2>
+        </div>
+        <span id="activePresetBadge" class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-md self-start sm:self-auto">
+          현재 모드: 사용자 직접 커스텀
+        </span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <button onclick="applyPreset('exam')" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition group">
+          <div class="text-sm font-bold text-slate-800 mb-0.5">🔥 시험기간 밤샘/도서관</div>
+          <div class="text-[11px] text-slate-500 group-hover:text-indigo-700">고카페인 캔·페트 부스터</div>
+        </button>
+        <button onclick="applyPreset('morning')" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition group">
+          <div class="text-sm font-bold text-slate-800 mb-0.5">⏰ 1교시 등교 당충전</div>
+          <div class="text-[11px] text-slate-500 group-hover:text-indigo-700">달달한 병·캔커피 · 우유</div>
+        </button>
+        <button onclick="applyPreset('ion')" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition group">
+          <div class="text-sm font-bold text-slate-800 mb-0.5">💧 이온음료 갈증/수분</div>
+          <div class="text-[11px] text-slate-500 group-hover:text-indigo-700">포카리 · 게토레이 · 파워에이드</div>
+        </button>
+        <button onclick="applyPreset('lunch')" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition group">
+          <div class="text-sm font-bold text-slate-800 mb-0.5">🍜 학식/컵라면 식후</div>
+          <div class="text-[11px] text-slate-500 group-hover:text-indigo-700">강탄산 캔 · 느끼함 타파</div>
+        </button>
+        <button onclick="applyPreset('budget')" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition group">
+          <div class="text-sm font-bold text-slate-800 mb-0.5">💸 월말 1,600원대 가성비</div>
+          <div class="text-[11px] text-slate-500 group-hover:text-indigo-700">소용량 캔 · 팩 · 병템</div>
+        </button>
+        <button onclick="applyPreset('diet')" class="preset-btn text-left p-2.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition group">
+          <div class="text-sm font-bold text-slate-800 mb-0.5">🏃 헬스/제로·저당 관리</div>
+          <div class="text-[11px] text-slate-500 group-hover:text-indigo-700">제로탄산 · 제로차 · 저당두유</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Two-Column Interactive Engine -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- LEFT PANEL: Taste Target & Weight Controls (5 cols) -->
+      <aside class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
+        
+        <!-- 1. Taste & Weight Sliders -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 bg-slate-900 text-white">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold flex items-center gap-2">
+                <span>🎛️ 입맛 목표치 & 가중치 컨트롤러</span>
+              </h2>
+              <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded text-slate-200">실시간 반영</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+              각 항목의 <strong class="text-indigo-300">원하는 맛 강도(0~10)</strong>와 내 선택에서 차지하는 <strong class="text-emerald-300">중요도 가중치(0~100%)</strong>를 직접 조절하세요.
+            </p>
+          </div>
+
+          <div id="slidersContainer" class="p-4 sm:p-5 space-y-5 divide-y divide-slate-100">
+            <!-- Dynamically rendered 6 attribute controls -->
+          </div>
+
+          <!-- Weight Distribution Summary Bar -->
+          <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+              <span>현재 가중치 비중 분포 (자동 정규화 계산)</span>
+              <span id="totalWeightText" class="text-emerald-700 font-bold">총합 310</span>
+            </div>
+            <div id="weightBarContainer" class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden flex">
+              <!-- Dynamic stacked segments -->
+            </div>
+            <div id="weightLegend" class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-slate-500">
+              <!-- Dynamic legend -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Hard Constraints & Convenience Store Filters -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span>🔍 편의점 진열대 세부 필터 (용기 · 종류 · 가격)</span>
+          </h3>
+
+          <!-- Category Pills -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-2">음료 종류</label>
+            <div id="categoryFilters" class="flex flex-wrap gap-1.5">
+              <!-- Dynamic category buttons -->
+            </div>
+          </div>
+
+          <!-- Package Type Pills -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-2">용기 형태</label>
+            <div id="packageFilters" class="flex flex-wrap gap-1.5">
+              <!-- Dynamic package buttons -->
+            </div>
+          </div>
+
+          <!-- Max Price & Max Calorie Sliders -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-semibold text-slate-700">💸 편의점 정가 상한</span>
+                <span id="maxPriceLabel" class="text-xs font-bold text-indigo-600">제한 없음</span>
+              </div>
+              <input type="range" id="maxPriceSlider" min="1200" max="4000" step="100" value="4000" class="w-full accent-indigo-600" oninput="handleFilterChange()">
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <span>1,200원</span>
+                <span>2,500원</span>
+                <span>무제한</span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-semibold text-slate-700">🔥 최대 칼로리 제한</span>
+                <span id="maxCalorieLabel" class="text-xs font-bold text-indigo-600">제한 없음</span>
+              </div>
+              <input type="range" id="maxCalorieSlider" min="0" max="320" step="10" value="320" class="w-full accent-indigo-600" oninput="handleFilterChange()">
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <span>0kcal(제로)</span>
+                <span>160kcal</span>
+                <span>무제한</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Special Checkboxes -->
+          <div class="flex flex-wrap gap-4 pt-1">
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="zeroCaffeineCheck" onchange="handleFilterChange()" class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
+              <span>무카페인 음료만 (0mg)</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="zeroSugarCheck" onchange="handleFilterChange()" class="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5">
+              <span>제로 슈거 / 저당(5g 이하)만</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL: Ranked Results & Visual Comparison (7 cols) -->
+      <section class="lg:col-span-7 space-y-5">
+        
+        <!-- Top Recommendation Spotlight + Product Visual + Radar Chart -->
+        <div id="topSpotlightCard" class="bg-white rounded-2xl border border-indigo-200 shadow-md overflow-hidden">
+          <!-- Dynamically populated #1 Drink Spotlight -->
+        </div>
+
+        <!-- Results Header & Search/Sort -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-800">편의점 인기 음료 추천 순위</span>
+            <span id="resultCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0개</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="searchInput" oninput="handleFilterChange()" placeholder="포카리, 게토레이, 몬스터, 제로..." class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:border-indigo-500 w-full sm:w-52">
+            <select id="sortSelect" onchange="handleFilterChange()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500 font-medium text-slate-700">
+              <option value="score">가중치 매칭순</option>
+              <option value="priceAsc">가성비순 (낮은 가격)</option>
+              <option value="caffeineDesc">카페인 높은순 (시험기간)</option>
+              <option value="calorieAsc">낮은 칼로리순</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ranked Drink Cards List -->
+        <div id="drinkListContainer" class="space-y-3.5">
+          <!-- Dynamically rendered drink cards -->
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Detailed Score Breakdown Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl border border-slate-200">
+      <div id="detailModalContent" class="p-6">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom CVS Drink Modal -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl border border-slate-200 p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+        <h3 class="text-lg font-bold text-slate-900">🥫 편의점 캔·병·페트 음료 등록</h3>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+      <form id="customDrinkForm" onsubmit="saveCustomDrink(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">음료 제품명 *</label>
+            <input type="text" id="newDrinkName" required placeholder="예: 웰치스 포도 355ml" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">제조사 / 브랜드 *</label>
+            <input type="text" id="newDrinkBrand" required placeholder="예: 농심 / 롯데칠성" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">음료 종류 *</label>
+            <select id="newDrinkCategory" class="w-full text-sm px-2.5 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:outline-none">
+              <option value="탄산음료">탄산음료</option>
+              <option value="이온음료">이온음료</option>
+              <option value="에너지드링크">에너지드링크</option>
+              <option value="캔/병커피">캔/병커피</option>
+              <option value="차/보리/헛개">차/보리/헛개</option>
+              <option value="우유/두유/유음료">우유/두유/유음료</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">용기 형태 *</label>
+            <select id="newDrinkPackage" class="w-full text-sm px-2.5 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:outline-none">
+              <option value="캔 (CAN)">캔 (CAN)</option>
+              <option value="페트 (PET)">페트 (PET)</option>
+              <option value="병 (BOTTLE)">병 (BOTTLE)</option>
+              <option value="팩/멸균팩">팩/멸균팩</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">편의점 정가 (원) *</label>
+            <input type="number" id="newDrinkPrice" value="1800" min="500" max="10000" step="100" required class="w-full text-sm px-2.5 py-2 rounded-lg border border-slate-300">
+          </div>
+        </div>
+
+        <!-- Image Upload or URL -->
+        <div class="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100 space-y-2">
+          <label class="block text-xs font-bold text-indigo-900">📸 음료 제품 사진 추가 (선택)</label>
+          <input type="file" id="newDrinkFile" accept="image/*" class="text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700">
+          <input type="url" id="newDrinkImgUrl" placeholder="또는 이미지 URL 주소 붙여넣기 (미입력 시 패키지 일러스트 자동 적용)" class="w-full text-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">칼로리 (kcal)</label>
+            <input type="number" id="newDrinkCal" value="140" min="0" max="1000" required class="w-full text-sm px-3 py-1.5 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">당류 (g)</label>
+            <input type="number" id="newDrinkSugar" value="32" min="0" max="150" required class="w-full text-sm px-3 py-1.5 rounded-lg border border-slate-300">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">카페인 (mg)</label>
+            <input type="number" id="newDrinkCaf" value="0" min="0" max="500" required class="w-full text-sm px-3 py-1.5 rounded-lg border border-slate-300">
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+          <div class="text-xs font-bold text-slate-700">맛 프로필 점수 설정 (0 ~ 10점)</div>
+          <div id="newDrinkSliders" class="grid grid-cols-2 gap-x-4 gap-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">음료 특징 및 대학생 추천 상황</label>
+          <input type="text" id="newDrinkDesc" placeholder="예: 편의점 2+1 자주 하는 달콤한 포도 탄산 캔음료" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">취소</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700">등록 및 순위 반영</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const ATTRIBUTES = [
+      { key: 'sweetness', label: '단맛 (Sweetness)', short: '단맛', icon: '🍯', color: '#f59e0b', lowHint: '무당/깔끔', highHint: '달콤함/당충전' },
+      { key: 'acidity', label: '상큼함 / 과일산미 (Acidity)', short: '상큼/산미', icon: '🍋', color: '#84cc16', lowHint: '산미 없음', highHint: '새콤달콤 시트러스' },
+      { key: 'carbonation', label: '탄산 / 청량감 (Fizz)', short: '탄산감', icon: '🫧', color: '#06b6d4', lowHint: '무탄산/부드러움', highHint: '톡 쏘는 강탄산' },
+      { key: 'bitterness', label: '쌉쌀함 / 커피·차 풍미 (Bitter)', short: '쌉쌀함', icon: '☕', color: '#78350f', lowHint: '쓴맛 전혀 없음', highHint: '진한 블랙커피/홍차' },
+      { key: 'body', label: '바디감 / 묵직함 (Body)', short: '바디감', icon: '🥛', color: '#8b5cf6', lowHint: '물처럼 가벼움', highHint: '우유·과즙 묵직함' },
+      { key: 'caffeineLevel', label: '카페인 각성도 (Caffeine)', short: '카페인', icon: '⚡', color: '#ef4444', lowHint: '무카페인 (0mg)', highHint: '시험기간 고카페인' }
+    ];
+
+    function generatePackageArtURI(drink) {
+      const [c1, c2] = drink.colors || ['#334155', '#64748b'];
+      const pkg = drink.packageType;
+      const vol = drink.volume || '';
+      const shortBrand = drink.shortLabel || drink.brand;
+
+      let vesselSVG = '';
+      if (pkg === '캔 (CAN)') {
+        vesselSVG = `
+          <rect x="148" y="54" width="104" height="192" rx="14" fill="url(#bodyGrad)" />
+          <rect x="152" y="48" width="96" height="9" rx="4.5" fill="#e2e8f0" />
+          <rect x="155" y="45" width="90" height="4" rx="2" fill="#94a3b8" />
+          <rect x="153" y="244" width="94" height="7" rx="3.5" fill="#cbd5e1" />
+          <rect x="158" y="57" width="14" height="186" rx="7" fill="rgba(255,255,255,0.22)" />
+          <rect x="148" y="102" width="104" height="96" fill="rgba(255,255,255,0.14)" />
+        `;
+      } else if (pkg === '병 (BOTTLE)') {
+        vesselSVG = `
+          <rect x="180" y="36" width="40" height="14" rx="3" fill="#f8fafc" />
+          <rect x="180" y="46" width="40" height="4" fill="#cbd5e1" />
+          <path d="M184 50 L216 50 L224 96 L176 96 Z" fill="url(#bodyGrad)" />
+          <rect x="156" y="92" width="88" height="156" rx="18" fill="url(#bodyGrad)" />
+          <rect x="166" y="102" width="11" height="136" rx="5.5" fill="rgba(255,255,255,0.25)" />
+          <rect x="156" y="124" width="88" height="84" fill="rgba(255,255,255,0.18)" />
+        `;
+      } else if (pkg === '팩/멸균팩') {
+        vesselSVG = `
+          <rect x="154" y="56" width="92" height="188" rx="8" fill="url(#bodyGrad)" />
+          <polygon points="154,56 246,56 238,44 162,44" fill="#e2e8f0" />
+          <circle cx="226" cy="68" r="5" fill="rgba(255,255,255,0.65)" />
+          <rect x="164" y="64" width="12" height="172" rx="6" fill="rgba(255,255,255,0.18)" />
+        `;
+      } else {
+        vesselSVG = `
+          <rect x="181" y="32" width="38" height="15" rx="3" fill="#f1f5f9" />
+          <rect x="179" y="45" width="42" height="4" rx="2" fill="#cbd5e1" />
+          <path d="M183 49 L217 49 L244 96 L156 96 Z" fill="url(#bodyGrad)" />
+          <rect x="156" y="94" width="88" height="154" rx="14" fill="url(#bodyGrad)" />
+          <line x1="158" y1="208" x2="242" y2="208" stroke="rgba(0,0,0,0.15)" stroke-width="3" />
+          <line x1="158" y1="224" x2="242" y2="224" stroke="rgba(0,0,0,0.15)" stroke-width="3" />
+          <rect x="165" y="98" width="12" height="142" rx="6" fill="rgba(255,255,255,0.26)" />
+          <rect x="156" y="114" width="88" height="82" fill="rgba(255,255,255,0.18)" />
+        `;
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+        <defs>
+          <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f1f5f9"/>
+            <stop offset="100%" stop-color="#e2e8f0"/>
+          </linearGradient>
+          <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="300" fill="url(#bgGrad)"/>
+        <ellipse cx="200" cy="254" rx="64" ry="10" fill="rgba(15,23,42,0.14)" />
+        ${vesselSVG}
+        <text x="200" y="152" font-size="44" text-anchor="middle">${drink.emoji}</text>
+        <text x="200" y="184" font-family="sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle">${shortBrand}</text>
+        <text x="200" y="236" font-family="sans-serif" font-size="11" font-weight="700" fill="rgba(255,255,255,0.9)" text-anchor="middle">${vol}</text>
+        <rect x="284" y="16" width="100" height="26" rx="13" fill="rgba(15,23,42,0.78)" />
+        <text x="334" y="33" font-family="sans-serif" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">${pkg}</text>
+      </svg>`;
+
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const INITIAL_DRINKS = [
+      { id: 'cvs01', name: '포카리스웨트 (페트 500ml)', shortLabel: 'POCARI SWEAT', brand: '동아오츠카', category: '이온음료', packageType: '페트 (PET)', volume: '500ml', price: 2200, promo: '이온 판매 1위 단골', emoji: '💧', colors: ['#1d4ed8', '#38bdf8'], calories: 125, sugar: 30, caffeineMg: 0, scores: { sweetness: 5, acidity: 4, carbonation: 0, bitterness: 0, body: 2, caffeineLevel: 0 }, tags: ['이온음료1위', '수분보충', '무카페인', '스테디셀러'], desc: '실구매·판매 지표에서 꾸준히 상위를 지키는 대표 이온음료. 부드러운 맛과 수분 보충감 덕분에 운동 후나 다음 날 아침에 무난합니다.' },
+      { id: 'cvs02', name: '게토레이 레몬 (페트 600ml)', shortLabel: 'GATORADE', brand: '롯데칠성', category: '이온음료', packageType: '페트 (PET)', volume: '600ml', price: 2200, promo: '1+1 행사 단골', emoji: '🍋', colors: ['#0369a1', '#0ea5e9'], calories: 140, sugar: 34, caffeineMg: 0, scores: { sweetness: 6, acidity: 6, carbonation: 0, bitterness: 0, body: 2, caffeineLevel: 0 }, tags: ['상큼한이온', '600ml대용량', '인기스포츠음료'], desc: '레몬 특유의 산뜻한 맛과 600ml 용량이 장점인 인기 스포츠 음료. 땀을 흘린 뒤나 갈증이 날 때 시원하게 마시기 좋습니다.' },
+      { id: 'cvs03', name: '파워에이드 마운틴 블라스트 (페트 600ml)', shortLabel: 'POWERADE', brand: '코카콜라음료', category: '이온음료', packageType: '페트 (PET)', volume: '600ml', price: 2200, promo: '성장세 인기 이온', emoji: '🔵', colors: ['#1e40af', '#06b6d4'], calories: 130, sugar: 32, caffeineMg: 0, scores: { sweetness: 6, acidity: 5, carbonation: 0, bitterness: 0, body: 2, caffeineLevel: 0 }, tags: ['마운틴블라스트', '600ml페트', '갈증해소'], desc: '최근 이온음료 구매 성장세에서 두각을 나타낸 대표 제품으로, 운동이나 야외 활동 뒤 600ml 한 병으로 갈증을 풀기 좋습니다.' },
+      { id: 'cvs04', name: '파워에이드 제로 (페트 600ml)', shortLabel: 'POWERADE ZERO', brand: '코카콜라음료', category: '이온음료', packageType: '페트 (PET)', volume: '600ml', price: 2200, promo: '제로 이온 인기', emoji: '🩵', colors: ['#0284c7', '#7dd3fc'], calories: 0, sugar: 0, caffeineMg: 0, scores: { sweetness: 5, acidity: 5, carbonation: 0, bitterness: 0, body: 1, caffeineLevel: 0 }, tags: ['제로이온', '0kcal갈증해소', '600ml'], desc: '당류와 칼로리 부담 없이 이온음료의 수분 보충 느낌을 챙길 수 있어, 운동 후나 식단 관리 중에도 찾기 쉬운 제로 이온입니다.' },
+      { id: 'cvs05', name: '토레타 (페트 500ml)', shortLabel: 'TORETA', brand: '코카콜라음료', category: '이온음료', packageType: '페트 (PET)', volume: '500ml', price: 1900, promo: '가벼운 수분보충', emoji: '🍏', colors: ['#15803d', '#4ade80'], calories: 115, sugar: 28, caffeineMg: 0, scores: { sweetness: 5, acidity: 6, carbonation: 0, bitterness: 0, body: 1, caffeineLevel: 0 }, tags: ['산뜻한수분', '500ml페트', '무카페인'], desc: '기존 진한 스포츠 음료보다 맛이 가볍고 산뜻해 일상 속에서 물처럼 가볍게 수분을 보충할 때 많이 선택합니다.' },
+      { id: 'cvs06', name: '포카리스웨트 이온워터 (페트 500ml)', shortLabel: 'ION WATER', brand: '동아오츠카', category: '이온음료', packageType: '페트 (PET)', volume: '500ml', price: 2000, promo: '깔끔한 이온워터', emoji: '💦', colors: ['#2563eb', '#93c5fd'], calories: 55, sugar: 13, caffeineMg: 0, scores: { sweetness: 3, acidity: 3, carbonation: 0, bitterness: 0, body: 1, caffeineLevel: 0 }, tags: ['이온워터', '낮은당류', '깔끔한목넘김'], desc: '오리지널 포카리스웨트보다 당과 칼로리를 낮춰 물처럼 깔끔하게 넘어가며, 실내 공부나 가벼운 활동 중 부담이 적습니다.' },
+      { id: 'cvs07', name: '빙그레 이온더핏 (페트 500ml)', shortLabel: 'ION THE FIT', brand: '빙그레', category: '이온음료', packageType: '페트 (PET)', volume: '500ml', price: 1600, promo: '가성비 이온', emoji: '🏃', colors: ['#0ea5e9', '#bae6fd'], calories: 105, sugar: 25, caffeineMg: 0, scores: { sweetness: 4, acidity: 4, carbonation: 0, bitterness: 0, body: 2, caffeineLevel: 0 }, tags: ['가성비이온', '1600원대', '깔끔한맛'], desc: '1,600원대 가격으로 접근하기 좋은 국산 이온음료로, 과하게 달지 않고 깔끔하게 수분을 채우고 싶을 때 실용적입니다.' },
+      { id: 'cvs08', name: '게토레이 블루볼트 (페트 600ml)', shortLabel: 'BLUE BOLT', brand: '롯데칠성', category: '이온음료', packageType: '페트 (PET)', volume: '600ml', price: 2200, promo: '인기 플레이버', emoji: '⚡', colors: ['#1d4ed8', '#60a5fa'], calories: 140, sugar: 34, caffeineMg: 0, scores: { sweetness: 6, acidity: 5, carbonation: 0, bitterness: 0, body: 2, caffeineLevel: 0 }, tags: ['블루볼트', '600ml대용량', '스포츠음료'], desc: '게토레이 라인업 중 시원한 느낌으로 꾸준히 찾는 블루볼트 맛으로, 체육 활동이나 땀 흘린 뒤 600ml로 넉넉하게 마실 수 있습니다.' },
+      { id: 'cvs09', name: '펩시 제로 슈거 라임향 (캔 355ml)', shortLabel: 'PEPSI ZERO LIME', brand: '롯데칠성', category: '탄산음료', packageType: '캔 (CAN)', volume: '355ml', price: 1900, promo: '1+1 / 2+1 인기', emoji: '🍋', colors: ['#090d16', '#65a30d'], calories: 0, sugar: 0, caffeineMg: 42, scores: { sweetness: 8, acidity: 6, carbonation: 9, bitterness: 1, body: 2, caffeineLevel: 3 }, tags: ['제로탄산인기', '라임향청량', '비광고후기호평'], desc: '비광고 실후기에서도 단맛과 라임향 균형이 좋다는 평가가 많은 인기 제로 캔. 식사나 간식과 단독으로 마시기 좋습니다.' },
+      { id: 'cvs10', name: '코카콜라 제로 (캔 355ml)', shortLabel: 'Coca-Cola ZERO', brand: '코카콜라음료', category: '탄산음료', packageType: '캔 (CAN)', volume: '355ml', price: 2000, promo: '1+1 / 2+1 단골', emoji: '🥤', colors: ['#111827', '#dc2626'], calories: 0, sugar: 0, caffeineMg: 34, scores: { sweetness: 7, acidity: 4, carbonation: 9, bitterness: 1, body: 2, caffeineLevel: 2 }, tags: ['스테디셀러', '강탄산', '0kcal'], desc: '편의점 탄산 코너에서 가장 대중적인 제로 콜라 캔 중 하나. 톡 쏘는 탄산감을 0kcal로 즐기기 좋습니다.' },
+      { id: 'cvs11', name: '칠성사이다 제로 (캔 355ml)', shortLabel: 'CHILSUNG ZERO', brand: '롯데칠성', category: '탄산음료', packageType: '캔 (CAN)', volume: '355ml', price: 1900, promo: '2+1 인기', emoji: '🫧', colors: ['#047857', '#10b981'], calories: 0, sugar: 0, caffeineMg: 0, scores: { sweetness: 6, acidity: 5, carbonation: 9, bitterness: 0, body: 1, caffeineLevel: 0 }, tags: ['무카페인탄산', '깔끔청량', '제로슈거'], desc: '카페인 0mg에 깔끔한 사이다 맛이 특징인 인기 제로 탄산. 밤늦게 마시거나 속을 가볍게 씻어내고 싶을 때 잘 맞습니다.' },
+      { id: 'cvs12', name: '코카콜라 오리지널 (캔 355ml)', shortLabel: 'Coca-Cola', brand: '코카콜라음료', category: '탄산음료', packageType: '캔 (CAN)', volume: '355ml', price: 2000, promo: '국민 탄산 스테디셀러', emoji: '🔴', colors: ['#7f1d1d', '#ef4444'], calories: 150, sugar: 38, caffeineMg: 34, scores: { sweetness: 8, acidity: 4, carbonation: 9, bitterness: 1, body: 3, caffeineLevel: 2 }, tags: ['대중적스테디셀러', '강탄산', '당충전'], desc: '제로가 대세로 자리 잡은 지금도 여전히 편의점 탄산의 기준이 되는 오리지널 콜라 캔입니다.' },
+      { id: 'cvs13', name: '칠성사이다 오리지널 (캔 355ml)', shortLabel: 'CHILSUNG CIDER', brand: '롯데칠성', category: '탄산음료', packageType: '캔 (CAN)', volume: '355ml', price: 1900, promo: '국민 사이다 단골', emoji: '💚', colors: ['#065f46', '#34d399'], calories: 155, sugar: 38, caffeineMg: 0, scores: { sweetness: 7, acidity: 5, carbonation: 9, bitterness: 0, body: 2, caffeineLevel: 0 }, tags: ['대중적스테디셀러', '무카페인', '청량감'], desc: '단독으로 마셔도 깔끔하고 청량한 국민 사이다 캔. 무카페인이라 시간대 구애 없이 집기 편합니다.' },
+      { id: 'cvs14', name: '웰치스 포도맛 (캔 355ml)', shortLabel: "Welch's GRAPE", brand: '농심', category: '탄산음료', packageType: '캔 (CAN)', volume: '355ml', price: 1600, promo: '1+1 / 2+1 단골', emoji: '🍇', colors: ['#581c87', '#9333ea'], calories: 175, sugar: 42, caffeineMg: 0, scores: { sweetness: 9, acidity: 6, carbonation: 7, bitterness: 0, body: 4, caffeineLevel: 0 }, tags: ['당충전탄산', '1600원가성비', '무카페인'], desc: '진한 포도 풍미와 달콤함으로 꾸준히 사랑받는 인기 캔음료. 당 충전이 필요할 때 부담 없는 가격으로 찾기 좋습니다.' },
+      { id: 'cvs15', name: '닥터페퍼 제로 (캔 355ml)', shortLabel: 'Dr Pepper ZERO', brand: '코카콜라음료', category: '탄산음료', packageType: '캔 (CAN)', volume: '355ml', price: 1900, promo: '2+1 인기 제로', emoji: '🍒', colors: ['#7f1d1d', '#be123c'], calories: 0, sugar: 0, caffeineMg: 41, scores: { sweetness: 8, acidity: 3, carbonation: 8, bitterness: 2, body: 3, caffeineLevel: 3 }, tags: ['개성파제로', '체리향', '0kcal'], desc: '평범한 콜라·사이다 대신 독특한 체리·스파이스 향과 단맛을 원할 때 실후기에서 자주 언급되는 인기 제로 탄산입니다.' },
+      { id: 'cvs16', name: '트레비 레몬 탄산수 (페트 500ml)', shortLabel: 'TREVI LEMON', brand: '롯데칠성', category: '탄산음료', packageType: '페트 (PET)', volume: '500ml', price: 1800, promo: '1+1 / 2+1 인기', emoji: '🫧', colors: ['#0e7490', '#06b6d4'], calories: 0, sugar: 0, caffeineMg: 0, scores: { sweetness: 0, acidity: 4, carbonation: 10, bitterness: 1, body: 1, caffeineLevel: 0 }, tags: ['무당강탄산', '500ml페트', '0kcal'], desc: '단맛이나 감미료 없이 순수한 탄산감과 레몬 향만 챙기고 싶을 때 500ml 페트로 마시기 좋은 인기 탄산수입니다.' },
+      { id: 'cvs17', name: '몬스터 에너지 울트라 (화이트 캔 355ml)', shortLabel: 'MONSTER ULTRA', brand: '코카콜라음료', category: '에너지드링크', packageType: '캔 (CAN)', volume: '355ml', price: 2300, promo: '2+1 인기 에너지', emoji: '⚡', colors: ['#334155', '#0284c7'], calories: 14, sugar: 0, caffeineMg: 100, scores: { sweetness: 6, acidity: 6, carbonation: 7, bitterness: 1, body: 2, caffeineLevel: 9 }, tags: ['시험기간인기', '제로슈거에너지', '카페인100mg'], desc: '대학생 시험기간·과제 시즌에 자주 보이는 대표 제로 슈거 에너지 캔. 당류가 없고 상큼한 뒷맛이 특징입니다.' },
+      { id: 'cvs18', name: '몬스터 에너지 오리지널 (그린 캔 355ml)', shortLabel: 'MONSTER', brand: '코카콜라음료', category: '에너지드링크', packageType: '캔 (CAN)', volume: '355ml', price: 2300, promo: '2+1 스테디셀러', emoji: '🔋', colors: ['#090d16', '#16a34a'], calories: 168, sugar: 42, caffeineMg: 100, scores: { sweetness: 9, acidity: 5, carbonation: 7, bitterness: 2, body: 4, caffeineLevel: 9 }, tags: ['진한당충전', '고카페인', '스테디셀러'], desc: '카페인 100mg과 높은 당류를 함께 채워주는 오리지널 에너지 캔으로, 진한 각성과 단맛을 원할 때 찾게 됩니다.' },
+      { id: 'cvs19', name: '몬스터 에너지 파이프라인 펀치 (핑크 캔 355ml)', shortLabel: 'PIPELINE PUNCH', brand: '코카콜라음료', category: '에너지드링크', packageType: '캔 (CAN)', volume: '355ml', price: 2300, promo: '2+1 인기 맛', emoji: '🌺', colors: ['#be185d', '#fb7185'], calories: 160, sugar: 38, caffeineMg: 100, scores: { sweetness: 9, acidity: 7, carbonation: 6, bitterness: 1, body: 4, caffeineLevel: 9 }, tags: ['열대과일향', '달콤상큼', '고카페인'], desc: '열대과일 펀치 맛으로 에너지드링크 특유의 쓴맛·약품 향을 줄여 실후기에서 호불호가 덜한 편입니다.' },
+      { id: 'cvs20', name: '핫식스 더킹 제로 (캔 355ml)', shortLabel: 'HOT6 ZERO', brand: '롯데칠성', category: '에너지드링크', packageType: '캔 (CAN)', volume: '355ml', price: 2200, promo: '1+1 행사 단골', emoji: '🔥', colors: ['#1e3a8a', '#2563eb'], calories: 15, sugar: 0, caffeineMg: 100, scores: { sweetness: 6, acidity: 7, carbonation: 8, bitterness: 1, body: 2, caffeineLevel: 9 }, tags: ['제로에너지', '1+1가성비', '상큼탄산'], desc: '제로 슈거 에너지 음료 라인업 중 1+1 행사가 자주 걸려 대학생들이 가성비 좋게 집기 좋은 355ml 캔입니다.' },
+      { id: 'cvs21', name: '레드불 에너지 드링크 (캔 250ml)', shortLabel: 'Red Bull', brand: '동서음료', category: '에너지드링크', packageType: '캔 (CAN)', volume: '250ml', price: 2400, promo: '2+1 스테디셀러', emoji: '🐂', colors: ['#1d4ed8', '#dc2626'], calories: 112, sugar: 27, caffeineMg: 62, scores: { sweetness: 7, acidity: 6, carbonation: 7, bitterness: 2, body: 3, caffeineLevel: 8 }, tags: ['250ml컴팩트', '새콤달콤', '스테디셀러'], desc: '355ml 한 캔이 부담스러울 때 250ml 용량으로 가볍게 마시기 좋은 대표 소용량 에너지 캔입니다.' },
+      { id: 'cvs22', name: '박카스F (유리병 120ml)', shortLabel: '박카스F', brand: '동아제약', category: '에너지드링크', packageType: '병 (BOTTLE)', volume: '120ml', price: 1200, promo: '1,200원 국민병음료', emoji: '🧪', colors: ['#1e3a8a', '#3b82f6'], calories: 65, sugar: 15, caffeineMg: 30, scores: { sweetness: 8, acidity: 5, carbonation: 0, bitterness: 1, body: 3, caffeineLevel: 6 }, tags: ['1200원저렴', '무탄산병', '피로회복'], desc: '탄산 없이 120ml 병으로 빠르게 마실 수 있는 국민 자양강장 음료로, 가격 부담이 작아 꾸준히 찾게 됩니다.' },
+      { id: 'cvs23', name: '비타500 (유리병 100ml)', shortLabel: '비타500', brand: '광동제약', category: '에너지드링크', packageType: '병 (BOTTLE)', volume: '100ml', price: 1200, promo: '1,200원 스테디셀러', emoji: '🍊', colors: ['#d97706', '#fbbf24'], calories: 55, sugar: 13, caffeineMg: 0, scores: { sweetness: 8, acidity: 7, carbonation: 0, bitterness: 0, body: 2, caffeineLevel: 0 }, tags: ['무카페인비타민', '100ml미니병', '새콤달콤'], desc: '카페인 없이 새콤달콤한 비타민 병음료를 원할 때 대학가 편의점에서 부담 없이 집기 좋은 제품입니다.' },
+      { id: 'cvs24', name: '레쓰비 마일드 (캔 175ml)', shortLabel: "LET'S BE", brand: '롯데칠성', category: '캔/병커피', packageType: '캔 (CAN)', volume: '175ml', price: 1300, promo: '1,300원 초가성비', emoji: '☕', colors: ['#1e40af', '#0284c7'], calories: 80, sugar: 14, caffeineMg: 74, scores: { sweetness: 8, acidity: 0, carbonation: 0, bitterness: 4, body: 5, caffeineLevel: 7 }, tags: ['월말가성비', '달달한캔커피', '등교길'], desc: '편의점 캔커피 시장이 재편되는 중에도 대학가에서 가성비와 달콤한 맛으로 꾸준히 집히는 대표 소형 캔커피입니다.' },
+      { id: 'cvs25', name: '조지아 크래프트 블랙 (페트 470ml)', shortLabel: 'GEORGIA CRAFT', brand: '코카콜라음료', category: '캔/병커피', packageType: '페트 (PET)', volume: '470ml', price: 2500, promo: '1+1 / 2+1 단골', emoji: '🖤', colors: ['#0f172a', '#334155'], calories: 0, sugar: 0, caffeineMg: 165, scores: { sweetness: 0, acidity: 2, carbonation: 0, bitterness: 8, body: 3, caffeineLevel: 9 }, tags: ['470ml페트', '도서관카공', '0kcal블랙'], desc: '뚜껑이 있어 공부하면서 천천히 나눠 마시기 좋고, 0kcal에 카페인 165mg이 들어있어 실용도가 높습니다.' },
+      { id: 'cvs26', name: '칸타타 콘트라베이스 스위트 블랙 (페트 500ml)', shortLabel: 'CONTRABASS', brand: '롯데칠성', category: '캔/병커피', packageType: '페트 (PET)', volume: '500ml', price: 2700, promo: '2+1 인기 페트커피', emoji: '🤎', colors: ['#451a03', '#92400e'], calories: 70, sugar: 17, caffeineMg: 210, scores: { sweetness: 5, acidity: 1, carbonation: 0, bitterness: 6, body: 3, caffeineLevel: 10 }, tags: ['카페인210mg', '500ml대용량', '은은한단맛'], desc: '500ml 넉넉한 페트 용량과 높은 카페인(210mg), 은은한 단맛 조합으로 장시간 공부할 때 찾는 사람이 많습니다.' },
+      { id: 'cvs27', name: '칸타타 콘트라베이스 블랙 (페트 500ml)', shortLabel: 'CONTRABASS BLK', brand: '롯데칠성', category: '캔/병커피', packageType: '페트 (PET)', volume: '500ml', price: 2700, promo: '2+1 인기 페트커피', emoji: '☕', colors: ['#1c1917', '#57534e'], calories: 0, sugar: 0, caffeineMg: 210, scores: { sweetness: 0, acidity: 2, carbonation: 0, bitterness: 8, body: 3, caffeineLevel: 10 }, tags: ['제로칼로리블랙', '고카페인페트', '깔끔한로스팅'], desc: '당류와 칼로리 걱정 없이 500ml 대용량 블랙커피와 높은 카페인 각성 효과를 원할 때 적합한 페트 커피입니다.' },
+      { id: 'cvs28', name: '맥스웰하우스 콜롬비아나 마스터 (캔 240ml)', shortLabel: 'COLOMBIANA', brand: '동서식품', category: '캔/병커피', packageType: '캔 (CAN)', volume: '240ml', price: 1500, promo: '가성비 캔커피', emoji: '🫘', colors: ['#7c2d12', '#ea580c'], calories: 95, sugar: 18, caffeineMg: 90, scores: { sweetness: 7, acidity: 2, carbonation: 0, bitterness: 5, body: 5, caffeineLevel: 7 }, tags: ['1500원대캔', '달콤쌉쌀', '아침대용'], desc: '단맛과 원두의 쌉쌀한 풍미가 적당히 어우러진 240ml 캔커피로, 아침에 가볍게 마시기 좋습니다.' },
+      { id: 'cvs29', name: '조지아 오리지널 (캔 240ml)', shortLabel: 'GEORGIA ORIG', brand: '코카콜라음료', category: '캔/병커피', packageType: '캔 (CAN)', volume: '240ml', price: 1400, promo: '스테디셀러 캔커피', emoji: '☕', colors: ['#991b1b', '#ef4444'], calories: 100, sugar: 19, caffeineMg: 85, scores: { sweetness: 8, acidity: 1, carbonation: 0, bitterness: 4, body: 5, caffeineLevel: 7 }, tags: ['대중적스테디셀러', '달콤한밀크캔', '1400원대'], desc: '부드럽고 달콤한 전통 밀크 캔커피 스타일로, 쌉쌀한 아메리카노보다 달달한 커피를 선호할 때 잘 맞습니다.' },
+      { id: 'cvs30', name: '매일 바리스타룰스 로어슈거 에스프레소 라떼 (병/컵)', shortLabel: 'BARISTA LATTE', brand: '매일유업', category: '캔/병커피', packageType: '병 (BOTTLE)', volume: '325ml', price: 2900, promo: '2+1 로어슈거 인기', emoji: '🤎', colors: ['#78350f', '#b45309'], calories: 145, sugar: 13, caffeineMg: 142, scores: { sweetness: 6, acidity: 1, carbonation: 0, bitterness: 5, body: 8, caffeineLevel: 8 }, tags: ['로어슈거라떼', '진한바디감', '카페인142mg'], desc: '당류를 낮추면서 우유와 커피의 묵직한 맛을 살린 인기 라떼로, 식사 대용 겸 각성용으로 많이 찾습니다.' },
+      { id: 'cvs31', name: '스타벅스 더블샷 에스프레소 & 크림 (캔 200ml)', shortLabel: 'DOUBLESHOT', brand: '동서/스타벅스', category: '캔/병커피', packageType: '캔 (CAN)', volume: '200ml', price: 2700, promo: '편의점 인기 캔커피', emoji: '✨', colors: ['#065f46', '#10b981'], calories: 135, sugar: 18, caffeineMg: 105, scores: { sweetness: 7, acidity: 1, carbonation: 0, bitterness: 5, body: 6, caffeineLevel: 8 }, tags: ['200ml캔', '크림에스프레소', '달콤쌉쌀'], desc: '작은 200ml 캔에 진한 에스프레소와 달콤한 크림 맛을 담아 오후 시간대 기분 전환과 각성에 무난합니다.' },
+      { id: 'cvs32', name: '광동 헛개차 (페트 500ml)', shortLabel: '광동 헛개차', brand: '광동제약', category: '차/보리/헛개', packageType: '페트 (PET)', volume: '500ml', price: 2000, promo: '1+1 / 2+1 대표 차음료', emoji: '🌿', colors: ['#713f12', '#a16207'], calories: 0, sugar: 0, caffeineMg: 0, scores: { sweetness: 2, acidity: 0, carbonation: 0, bitterness: 3, body: 2, caffeineLevel: 0 }, tags: ['인기차음료', '0kcal', '무카페인', '구수쌉쌀'], desc: '편의점 차 음료 비중 상승을 이끄는 대표 제품 중 하나. 단 음료가 물릴 때나 다음 날 아침 물처럼 가볍게 마시기 좋습니다.' },
+      { id: 'cvs33', name: '광동 옥수수수염차 (페트 500ml)', shortLabel: '옥수수수염차', brand: '광동제약', category: '차/보리/헛개', packageType: '페트 (PET)', volume: '500ml', price: 1800, promo: '2+1 스테디셀러 차', emoji: '🌽', colors: ['#b45309', '#f59e0b'], calories: 0, sugar: 0, caffeineMg: 0, scores: { sweetness: 2, acidity: 0, carbonation: 0, bitterness: 1, body: 2, caffeineLevel: 0 }, tags: ['도서관물대용', '무카페인', '구수한맛', '0kcal'], desc: '카페인 걱정 없이 강의실이나 열람실 책상에 두고 마시기 좋고, 은은한 구수함이 특징인 인기 페트 차입니다.' },
+      { id: 'cvs34', name: '웅진 하늘보리 (페트 500ml)', shortLabel: '하늘보리', brand: '웅진식품', category: '차/보리/헛개', packageType: '페트 (PET)', volume: '500ml', price: 1800, promo: '1+1 / 2+1 인기 차', emoji: '🌾', colors: ['#92400e', '#d97706'], calories: 0, sugar: 0, caffeineMg: 0, scores: { sweetness: 1, acidity: 0, carbonation: 0, bitterness: 2, body: 2, caffeineLevel: 0 }, tags: ['깔끔한보리차', '식사곁들임', '0kcal', '무카페인'], desc: '단맛 없이 담백하고 깔끔한 보리차 맛으로, 기름진 음식과 함께 마시거나 일상 수분 섭취용으로 인기가 높습니다.' },
+      { id: 'cvs35', name: '동원 보성홍차 아이스티 제로 복숭아 (페트 500ml)', shortLabel: '보성홍차 제로', brand: '동원F&B', category: '차/보리/헛개', packageType: '페트 (PET)', volume: '500ml', price: 2200, promo: '1+1 / 2+1 제로티 인기', emoji: '🍑', colors: ['#db2777', '#f472b6'], calories: 0, sugar: 0, caffeineMg: 25, scores: { sweetness: 8, acidity: 5, carbonation: 0, bitterness: 2, body: 2, caffeineLevel: 2 }, tags: ['제로아이스티인기', '복숭아홍차', '500ml', '비광고후기호평'], desc: '홍차 향과 달콤한 복숭아 풍미를 0kcal로 담은 인기 제로 아이스티. 비광고 후기에서도 단맛과 차 향 조화가 자주 언급됩니다.' },
+      { id: 'cvs36', name: '립톤 아이스티 제로 복숭아 (페트 500ml)', shortLabel: 'LIPTON ZERO', brand: '롯데칠성', category: '차/보리/헛개', packageType: '페트 (PET)', volume: '500ml', price: 2200, promo: '1+1 / 2+1 인기 제로티', emoji: '🍂', colors: ['#ea580c', '#fb923c'], calories: 0, sugar: 0, caffeineMg: 20, scores: { sweetness: 8, acidity: 5, carbonation: 0, bitterness: 2, body: 2, caffeineLevel: 2 }, tags: ['제로아이스티', '달콤한홍차', '500ml페트'], desc: '친숙한 복숭아 아이스티 맛을 제로 칼로리로 구현한 500ml 페트 음료로, 공부할 때 가볍게 마시기 좋습니다.' },
+      { id: 'cvs37', name: '티즐 피치우롱 (페트 500ml)', shortLabel: 'TEAZLE 피치우롱', brand: '웅진식품', category: '차/보리/헛개', packageType: '페트 (PET)', volume: '500ml', price: 2200, promo: '1+1 / 2+1 블렌딩티 인기', emoji: '🫖', colors: ['#be123c', '#fda4af'], calories: 15, sugar: 3, caffeineMg: 35, scores: { sweetness: 6, acidity: 5, carbonation: 0, bitterness: 3, body: 2, caffeineLevel: 3 }, tags: ['블렌딩티트렌드', '저당', '피치우롱'], desc: '우롱차의 산뜻함과 복숭아 향을 결합한 저당 블렌딩 티 음료로, 탄산 없이 깔끔하게 기분 전환하기 좋습니다.' },
+      { id: 'cvs38', name: '프루티 제로 블렌딩티 (페트 500ml)', shortLabel: 'FRUITEA ZERO', brand: '이마트24', category: '차/보리/헛개', packageType: '페트 (PET)', volume: '500ml', price: 2300, promo: '제로 블렌딩티 트렌드', emoji: '🍵', colors: ['#0d9488', '#5eead4'], calories: 0, sugar: 0, caffeineMg: 15, scores: { sweetness: 6, acidity: 5, carbonation: 0, bitterness: 2, body: 2, caffeineLevel: 1 }, tags: ['제로블렌딩티', '허브과일향', '0kcal'], desc: '과일과 허브·티를 조합한 제로 칼로리 블렌딩 티 흐름을 반영한 음료로, 부담 없이 깔끔하게 즐기기 좋습니다.' },
+      { id: 'cvs39', name: '일화 팅글 (캔 355ml)', shortLabel: 'TINGLE', brand: '일화', category: '차/보리/헛개', packageType: '캔 (CAN)', volume: '355ml', price: 2000, promo: '웰니스·상큼 트렌드', emoji: '✨', colors: ['#0891b2', '#22d3ee'], calories: 10, sugar: 0, caffeineMg: 0, scores: { sweetness: 5, acidity: 7, carbonation: 8, bitterness: 0, body: 1, caffeineLevel: 0 }, tags: ['웰니스트렌드', '상큼청량', '저칼로리'], desc: '상큼함과 청량감을 강조한 최근 저칼로리·웰니스 음료 흐름을 담은 캔으로, 가볍게 톡 쏘는 맛을 찾는 층에 맞습니다.' },
+      { id: 'cvs40', name: '나랑드사이다 파인애플 (캔 355ml)', shortLabel: '나랑드 제로', brand: '동아오츠카', category: '차/보리/헛개', packageType: '캔 (CAN)', volume: '355ml', price: 1500, promo: '1+1 / 2+1 가성비 제로', emoji: '🍍', colors: ['#16a34a', '#4ade80'], calories: 0, sugar: 0, caffeineMg: 0, scores: { sweetness: 6, acidity: 6, carbonation: 8, bitterness: 0, body: 1, caffeineLevel: 0 }, tags: ['제로과일사이다', '1500원가성비', '무카페인'], desc: '1,500원대 가격에 0kcal 과일향 탄산을 즐길 수 있어 대학생들이 부담 없이 집는 실속형 제로 캔입니다.' },
+      { id: 'cvs41', name: '동아오츠카 데미소다 애플 (캔 250ml)', shortLabel: 'DEMISODA APPLE', brand: '동아오츠카', category: '차/보리/헛개', packageType: '캔 (CAN)', volume: '250ml', price: 1500, promo: '2+1 인기 과즙탄산', emoji: '🍎', colors: ['#15803d', '#84cc16'], calories: 115, sugar: 27, caffeineMg: 0, scores: { sweetness: 7, acidity: 7, carbonation: 5, bitterness: 0, body: 3, caffeineLevel: 0 }, tags: ['저탄산과즙', '1500원가성비', '무카페인'], desc: '강한 탄산 대신 부드러운 저탄산과 사과 과즙 풍미를 살린 250ml 캔으로, 단독 간식 음료로 인기가 있습니다.' },
+      { id: 'cvs42', name: '빙그레 바나나맛우유 (단지 병 240ml)', shortLabel: '바나나맛우유', brand: '빙그레', category: '우유/두유/유음료', packageType: '병 (BOTTLE)', volume: '240ml', price: 1800, promo: '국민 단지병 스테디셀러', emoji: '🍌', colors: ['#ca8a04', '#facc15'], calories: 208, sugar: 27, caffeineMg: 0, scores: { sweetness: 9, acidity: 0, carbonation: 0, bitterness: 0, body: 9, caffeineLevel: 0 }, tags: ['대중적스테디셀러', '단지병우유', '달콤묵직'], desc: '설명 불필요한 대표 편의점 병우유. 부드럽고 달콤한 바디감이 있어 공강 간식이나 당 충전용으로 꾸준히 찾습니다.' },
+      { id: 'cvs43', name: '빙그레 바나나맛우유 라이트 (단지 병 240ml)', shortLabel: '바나나맛 LIGHT', brand: '빙그레', category: '우유/두유/유음료', packageType: '병 (BOTTLE)', volume: '240ml', price: 1800, promo: '당·칼로리 저감 인기', emoji: '💛', colors: ['#eab308', '#fef08a'], calories: 115, sugar: 13, caffeineMg: 0, scores: { sweetness: 6, acidity: 0, carbonation: 0, bitterness: 0, body: 8, caffeineLevel: 0 }, tags: ['저당단지우유', '가벼운단맛', '무카페인'], desc: '오리지널 바나나맛우유보다 당과 칼로리를 줄여 단맛이 과하지 않고 깔끔하게 마시기 좋은 인기 변형 제품입니다.' },
+      { id: 'cvs44', name: '서울우유 초코우유 (멸균팩/카톤 200ml)', shortLabel: '서울우유 초코', brand: '서울우유', category: '우유/두유/유음료', packageType: '팩/멸균팩', volume: '200ml', price: 1300, promo: '1,300원대 가성비 우유', emoji: '🍫', colors: ['#451a03', '#78350f'], calories: 145, sugar: 20, caffeineMg: 0, scores: { sweetness: 9, acidity: 0, carbonation: 0, bitterness: 2, body: 8, caffeineLevel: 0 }, tags: ['초코당충전', '1300원대', '무카페인'], desc: '1,300원대 가격과 200ml 크기로 부담 없이 달콤함과 포만감을 채워주는 인기 초코 우유 팩입니다.' },
+      { id: 'cvs45', name: '매일 두유 99.9 (멸균팩 190ml)', shortLabel: '매일두유 99.9', brand: '매일유업', category: '우유/두유/유음료', packageType: '팩/멸균팩', volume: '190ml', price: 1300, promo: '2+1 저당 두유 단골', emoji: '🥛', colors: ['#334155', '#64748b'], calories: 95, sugar: 1, caffeineMg: 0, scores: { sweetness: 1, acidity: 0, carbonation: 0, bitterness: 1, body: 7, caffeineLevel: 0 }, tags: ['무가당두유', '저당트렌드', '1300원'], desc: '당류 1g 수준의 무가당 두유로, 단 음료를 줄이면서 아침 대용이나 가벼운 단백질 보충을 원할 때 인기가 높습니다.' },
+      { id: 'cvs46', name: '베지밀 고단백 두유 (멸균팩 190ml)', shortLabel: '베지밀 고단백', brand: '정식품', category: '우유/두유/유음료', packageType: '팩/멸균팩', volume: '190ml', price: 1400, promo: '저당·고단백 인기', emoji: '🫘', colors: ['#0f766e', '#5eead4'], calories: 115, sugar: 2, caffeineMg: 0, scores: { sweetness: 2, acidity: 0, carbonation: 0, bitterness: 1, body: 8, caffeineLevel: 0 }, tags: ['고단백저당', '헬스대학생인기', '고소한맛'], desc: '저당·고단백 흐름에 맞춰 대학생들이 운동 전후나 공강 시간 간식으로 자주 선택하는 고소한 두유 팩입니다.' },
+      { id: 'cvs47', name: '서울우유 흰우유 (멸균팩 200ml)', shortLabel: '서울우유 흰우유', brand: '서울우유', category: '우유/두유/유음료', packageType: '팩/멸균팩', volume: '200ml', price: 1200, promo: '1,200원 기본 우유', emoji: '🐄', colors: ['#475569', '#94a3b8'], calories: 130, sugar: 10, caffeineMg: 0, scores: { sweetness: 3, acidity: 0, carbonation: 0, bitterness: 0, body: 8, caffeineLevel: 0 }, tags: ['1200원기본우유', '담백한맛', '무카페인'], desc: '1,200원대로 부담 없이 집을 수 있는 기본 흰우유 팩으로, 단독으로 마셔도 담백하고 깔끔합니다.' },
+      { id: 'cvs48', name: '아몬드 브리즈 언스위트 (멸균팩 190ml)', shortLabel: 'ALMOND BREEZE', brand: '매일유업', category: '우유/두유/유음료', packageType: '팩/멸균팩', volume: '190ml', price: 1400, promo: '35kcal 저칼로리 인기', emoji: '🌰', colors: ['#78350f', '#d97706'], calories: 35, sugar: 0, caffeineMg: 0, scores: { sweetness: 1, acidity: 0, carbonation: 0, bitterness: 1, body: 4, caffeineLevel: 0 }, tags: ['35kcal식물성', '무당아몬드', '가벼운바디'], desc: '35kcal에 무당으로 부담이 적어, 칼로리 관리를 하면서 고소한 식물성 음료를 찾을 때 꾸준히 찾는 제품입니다.' },
+      { id: 'cvs49', name: '해태 갈아만든 배 (캔 340ml)', shortLabel: '갈아만든 배', brand: '해태htb', category: '우유/두유/유음료', packageType: '캔 (CAN)', volume: '340ml', price: 1600, promo: '국민 과즙 캔 단골', emoji: '🍐', colors: ['#a16207', '#eab308'], calories: 155, sugar: 36, caffeineMg: 0, scores: { sweetness: 8, acidity: 2, carbonation: 0, bitterness: 0, body: 5, caffeineLevel: 0 }, tags: ['달콤한배', '무탄산캔', '스테디셀러'], desc: '부드럽고 달콤한 배 맛으로 오랫동안 사랑받는 대표 캔음료. 탄산 없이 달콤하게 마시고 싶을 때 무난합니다.' },
+      { id: 'cvs50', name: '아침에주스 오렌지 (페트 330ml)', shortLabel: '아침에주스', brand: '서울에프엔비', category: '우유/두유/유음료', packageType: '페트 (PET)', volume: '330ml', price: 2400, promo: '인기 과즙 주스', emoji: '🍊', colors: ['#ea580c', '#facc15'], calories: 165, sugar: 38, caffeineMg: 0, scores: { sweetness: 8, acidity: 8, carbonation: 0, bitterness: 0, body: 5, caffeineLevel: 0 }, tags: ['상큼과즙', '무탄산', '무카페인'], desc: '새콤달콤한 오렌지 과즙 맛이 살아 있는 인기 주스 페트로, 아침 시간대나 상큼한 과일 맛이 당길 때 잘 맞습니다.' }
+    ];
+
+    let drinks = [...INITIAL_DRINKS];
+    let userPrefs = {
+      sweetness:     { target: 5, weight: 50 },
+      acidity:       { target: 5, weight: 50 },
+      carbonation:   { target: 5, weight: 50 },
+      bitterness:    { target: 4, weight: 50 },
+      body:          { target: 4, weight: 50 },
+      caffeineLevel: { target: 6, weight: 60 }
+    };
+    let filterState = {
+      category: '전체',
+      packageType: '전체',
+      maxPrice: 4000,
+      maxCalories: 320,
+      zeroCaffeine: false,
+      zeroSugar: false,
+      search: '',
+      sortBy: 'score'
+    };
+
+    const PRESETS = {
+      exam: { name: '🔥 시험기간 밤샘/도서관 모드', prefs: { sweetness: { target: 3, weight: 30 }, acidity: { target: 3, weight: 20 }, carbonation: { target: 4, weight: 20 }, bitterness: { target: 7, weight: 60 }, body: { target: 3, weight: 30 }, caffeineLevel: { target: 10, weight: 100 } }, filters: { category: '전체', packageType: '전체', maxPrice: 4000, maxCalories: 320, zeroCaffeine: false, zeroSugar: false } },
+      morning: { name: '⏰ 1교시 등교 당충전 모드', prefs: { sweetness: { target: 8, weight: 85 }, acidity: { target: 2, weight: 30 }, carbonation: { target: 0, weight: 50 }, bitterness: { target: 4, weight: 40 }, body: { target: 7, weight: 60 }, caffeineLevel: { target: 8, weight: 90 } }, filters: { category: '전체', packageType: '전체', maxPrice: 4000, maxCalories: 320, zeroCaffeine: false, zeroSugar: false } },
+      ion: { name: '💧 이온음료 갈증/수분 보충 모드', prefs: { sweetness: { target: 5, weight: 60 }, acidity: { target: 5, weight: 55 }, carbonation: { target: 0, weight: 85 }, bitterness: { target: 0, weight: 60 }, body: { target: 2, weight: 50 }, caffeineLevel: { target: 0, weight: 95 } }, filters: { category: '이온음료', packageType: '전체', maxPrice: 4000, maxCalories: 320, zeroCaffeine: true, zeroSugar: false } },
+      lunch: { name: '🍜 학식/컵라면 식후 입가심', prefs: { sweetness: { target: 6, weight: 50 }, acidity: { target: 6, weight: 70 }, carbonation: { target: 10, weight: 100 }, bitterness: { target: 1, weight: 40 }, body: { target: 1, weight: 80 }, caffeineLevel: { target: 2, weight: 20 } }, filters: { category: '전체', packageType: '전체', maxPrice: 4000, maxCalories: 320, zeroCaffeine: false, zeroSugar: false } },
+      budget: { name: '💸 월말 1,600원 이하 극강 가성비', prefs: { sweetness: { target: 6, weight: 50 }, acidity: { target: 5, weight: 50 }, carbonation: { target: 5, weight: 50 }, bitterness: { target: 4, weight: 50 }, body: { target: 4, weight: 50 }, caffeineLevel: { target: 6, weight: 60 } }, filters: { category: '전체', packageType: '전체', maxPrice: 1600, maxCalories: 320, zeroCaffeine: false, zeroSugar: false } },
+      diet: { name: '🏃 헬스/제로·저당 관리', prefs: { sweetness: { target: 4, weight: 40 }, acidity: { target: 5, weight: 50 }, carbonation: { target: 6, weight: 50 }, bitterness: { target: 3, weight: 40 }, body: { target: 2, weight: 60 }, caffeineLevel: { target: 3, weight: 40 } }, filters: { category: '전체', packageType: '전체', maxPrice: 4000, maxCalories: 35, zeroCaffeine: false, zeroSugar: true } }
+    };
+
+    function calculateDrinkMatch(drink) {
+      let totalWeight = 0;
+      let weightedSimilaritySum = 0;
+      const breakdown = [];
+
+      ATTRIBUTES.forEach(attr => {
+        const target = userPrefs[attr.key].target;
+        const weight = userPrefs[attr.key].weight;
+        const actual = drink.scores[attr.key];
+        const diff = Math.abs(target - actual);
+        const similarity = Math.max(0, 100 - (diff * 10));
+
+        totalWeight += weight;
+        weightedSimilaritySum += similarity * weight;
+
+        breakdown.push({ key: attr.key, label: attr.short, icon: attr.icon, color: attr.color, target, actual, diff, weight, similarity });
+      });
+
+      const finalScore = totalWeight > 0
+        ? Math.round((weightedSimilaritySum / totalWeight) * 10) / 10
+        : Math.round(breakdown.reduce((acc, b) => acc + b.similarity, 0) / ATTRIBUTES.length * 10) / 10;
+
+      breakdown.forEach(b => {
+        b.weightShare = totalWeight > 0 ? Math.round((b.weight / totalWeight) * 100) : Math.round(100 / ATTRIBUTES.length);
+      });
+
+      return { ...drink, matchScore: finalScore, breakdown };
+    }
+
+    function getDrinkImageSrc(drink) {
+      if (drink.customImage && drink.customImage.trim() !== '') return drink.customImage;
+      return generatePackageArtURI(drink);
+    }
+
+    function getDrinkFallbackAttr(drink) {
+      const fallbackURI = generatePackageArtURI(drink);
+      return `onerror="this.onerror=null; this.src='${fallbackURI}';"`;
+    }
+
+    function renderSliders() {
+      const container = document.getElementById('slidersContainer');
+      container.innerHTML = ATTRIBUTES.map(attr => {
+        const { target, weight } = userPrefs[attr.key];
+        return `
+          <div class="pt-4 first:pt-0">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <span>${attr.icon}</span>
+                <span>${attr.label}</span>
+              </span>
+              <span class="text-[11px] font-medium text-slate-400">${attr.lowHint} ↔ ${attr.highHint}</span>
+            </div>
+            <div class="mb-2.5 bg-indigo-50/60 p-2.5 rounded-xl border border-indigo-100">
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-semibold text-indigo-900">🎯 원하는 맛 강도</span>
+                <span id="target-val-${attr.key}" class="font-extrabold text-indigo-600 bg-white px-2 py-0.5 rounded border border-indigo-200">${target} / 10</span>
+              </div>
+              <input type="range" min="0" max="10" step="1" value="${target}" id="target-slider-${attr.key}" oninput="updatePref('${attr.key}', 'target', this.value)" class="w-full" style="background: linear-gradient(to right, #4f46e5 ${target * 10}%, #e2e8f0 ${target * 10}%); border-radius: 999px;" />
+            </div>
+            <div class="bg-emerald-50/60 p-2.5 rounded-xl border border-emerald-100">
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-semibold text-emerald-900">⚖️ 내 선택 가중치 (중요도)</span>
+                <span id="weight-val-${attr.key}" class="font-extrabold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">${weight}%</span>
+              </div>
+              <input type="range" min="0" max="100" step="5" value="${weight}" id="weight-slider-${attr.key}" oninput="updatePref('${attr.key}', 'weight', this.value)" class="w-full weight-slider" style="background: linear-gradient(to right, #059669 ${weight}%, #e2e8f0 ${weight}%); border-radius: 999px;" />
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateWeightSummaryBar();
+    }
+
+    function updateWeightSummaryBar() {
+      const totalWeight = ATTRIBUTES.reduce((sum, a) => sum + userPrefs[a.key].weight, 0);
+      document.getElementById('totalWeightText').textContent = totalWeight === 0 ? '가중치 모두 0 (동일 비중 적용)' : `가중치 합계 ${totalWeight}`;
+      const barContainer = document.getElementById('weightBarContainer');
+      const legendContainer = document.getElementById('weightLegend');
+      if (totalWeight === 0) {
+        barContainer.innerHTML = `<div class="w-full h-full bg-slate-400"></div>`;
+        legendContainer.innerHTML = `<span>모든 항목이 16.7% 동일 비중으로 계산됩니다.</span>`;
+        return;
+      }
+      barContainer.innerHTML = ATTRIBUTES.map(attr => {
+        const pct = (userPrefs[attr.key].weight / totalWeight) * 100;
+        return `<div style="width: ${pct}%; background-color: ${attr.color};" title="${attr.short}: ${Math.round(pct)}%" class="h-full transition-all duration-200"></div>`;
+      }).join('');
+      legendContainer.innerHTML = ATTRIBUTES.map(attr => {
+        const pct = Math.round((userPrefs[attr.key].weight / totalWeight) * 100);
+        return `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background-color: ${attr.color}"></span><span>${attr.short} <strong>${pct}%</strong></span></span>`;
+      }).join('');
+    }
+
+    function renderFilterButtons() {
+      const categories = ['전체', '이온음료', '탄산음료', '에너지드링크', '캔/병커피', '차/보리/헛개', '우유/두유/유음료'];
+      document.getElementById('categoryFilters').innerHTML = categories.map(cat => {
+        const isActive = filterState.category === cat;
+        return `<button onclick="selectCategory('${cat}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${isActive ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${cat}</button>`;
+      }).join('');
+
+      const packages = ['전체', '캔 (CAN)', '페트 (PET)', '병 (BOTTLE)', '팩/멸균팩'];
+      document.getElementById('packageFilters').innerHTML = packages.map(pkg => {
+        const isActive = filterState.packageType === pkg;
+        return `<button onclick="selectPackage('${pkg}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${isActive ? 'bg-slate-900 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${pkg}</button>`;
+      }).join('');
+    }
+
+    function generateRadarSVG(drinkScores) {
+      const size = 200;
+      const center = size / 2;
+      const radius = 68;
+      const numAxes = ATTRIBUTES.length;
+      const getPoint = (index, value) => {
+        const angle = (Math.PI * 2 * index) / numAxes - Math.PI / 2;
+        const r = (value / 10) * radius;
+        return { x: center + r * Math.cos(angle), y: center + r * Math.sin(angle) };
+      };
+      let gridPolygons = '';
+      [2, 4, 6, 8, 10].forEach(level => {
+        const pts = ATTRIBUTES.map((_, i) => {
+          const p = getPoint(i, level);
+          return `${p.x},${p.y}`;
+        }).join(' ');
+        gridPolygons += `<polygon points="${pts}" fill="none" stroke="#e2e8f0" stroke-width="1" />`;
+      });
+      let axesLines = '';
+      let labels = '';
+      ATTRIBUTES.forEach((attr, i) => {
+        const outer = getPoint(i, 10);
+        const labelPos = getPoint(i, 12.7);
+        axesLines += `<line x1="${center}" y1="${center}" x2="${outer.x}" y2="${outer.y}" stroke="#cbd5e1" stroke-width="1" />`;
+        labels += `<text x="${labelPos.x}" y="${labelPos.y}" text-anchor="middle" dominant-baseline="middle" font-size="10" font-weight="600" fill="#475569">${attr.short}</text>`;
+      });
+      const targetPts = ATTRIBUTES.map((attr, i) => {
+        const p = getPoint(i, userPrefs[attr.key].target);
+        return `${p.x},${p.y}`;
+      }).join(' ');
+      const drinkPts = ATTRIBUTES.map((attr, i) => {
+        const p = getPoint(i, drinkScores[attr.key]);
+        return `${p.x},${p.y}`;
+      }).join(' ');
+      return `
+        <svg viewBox="0 0 ${size} ${size}" class="w-44 h-44 mx-auto select-none">
+          ${gridPolygons}
+          ${axesLines}
+          <polygon points="${drinkPts}" fill="rgba(79, 70, 229, 0.25)" stroke="#4f46e5" stroke-width="2" />
+          <polygon points="${targetPts}" fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" stroke-width="1.8" stroke-dasharray="3,3" />
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function renderResults() {
+      const filtered = drinks.filter(d => {
+        if (filterState.category !== '전체' && d.category !== filterState.category) return false;
+        if (filterState.packageType !== '전체' && d.packageType !== filterState.packageType) return false;
+        if (d.price > filterState.maxPrice) return false;
+        if (d.calories > filterState.maxCalories) return false;
+        if (filterState.zeroCaffeine && d.caffeineMg > 0) return false;
+        if (filterState.zeroSugar && d.sugar > 5) return false;
+        if (filterState.search.trim() !== '') {
+          const q = filterState.search.trim().toLowerCase();
+          const inName = d.name.toLowerCase().includes(q);
+          const inBrand = d.brand.toLowerCase().includes(q);
+          const inDesc = d.desc.toLowerCase().includes(q);
+          const inTags = d.tags.some(t => t.toLowerCase().includes(q));
+          if (!inName && !inBrand && !inDesc && !inTags) return false;
+        }
+        return true;
+      });
+
+      const scored = filtered.map(calculateDrinkMatch);
+      scored.sort((a, b) => {
+        if (filterState.sortBy === 'score') return b.matchScore - a.matchScore;
+        if (filterState.sortBy === 'priceAsc') return a.price - b.price;
+        if (filterState.sortBy === 'caffeineDesc') return b.caffeineMg - a.caffeineMg;
+        if (filterState.sortBy === 'calorieAsc') return a.calories - b.calories;
+        return b.matchScore - a.matchScore;
+      });
+
+      document.getElementById('resultCountBadge').textContent = `${scored.length}개 일치 (인기 ${drinks.length}종)`;
+      const spotlightEl = document.getElementById('topSpotlightCard');
+      const listEl = document.getElementById('drinkListContainer');
+
+      if (scored.length === 0) {
+        spotlightEl.innerHTML = `<div class="p-8 text-center"><div class="text-4xl mb-2">🧐</div><h3 class="text-base font-bold text-slate-800">조건에 맞는 편의점 음료가 없습니다</h3><p class="text-xs text-slate-500 mt-1">정가 상한이나 용기 형태, 칼로리 제한을 조금 완화해 보세요.</p></div>`;
+        listEl.innerHTML = '';
+        return;
+      }
+
+      const top = scored[0];
+      const bestMatchingAttrs = [...top.breakdown].filter(b => b.weight > 0).sort((a, b) => (b.similarity * b.weight) - (a.similarity * a.weight)).slice(0, 2);
+
+      spotlightEl.innerHTML = `
+        <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-700 px-5 py-3 flex items-center justify-between text-white">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-extrabold bg-amber-300 text-slate-900 rounded-md">🏆 편의점 BEST PICK #1</span>
+            <span class="text-xs text-emerald-100 font-medium hidden sm:inline">현재 입맛 가중치 기준 최적의 캔·병·PET 음료</span>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-emerald-100 mr-1">취향 일치도</span>
+            <span class="text-xl font-extrabold text-white">${top.matchScore.toFixed(1)}%</span>
+          </div>
+        </div>
+        <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-7 space-y-3.5">
+            <div class="flex flex-col sm:flex-row gap-4 items-start">
+              <div class="relative w-full sm:w-36 h-36 sm:h-32 rounded-2xl overflow-hidden border border-slate-200 shadow-xs shrink-0 bg-slate-100">
+                <img src="${getDrinkImageSrc(top)}" ${getDrinkFallbackAttr(top)} alt="${top.name}" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">${top.category}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-white">${top.packageType}</span>
+                  <span class="text-xs text-slate-500">${top.brand}</span>
+                </div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 leading-snug">${top.name}</h3>
+                <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center gap-1 text-sm font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">💸 ${top.price.toLocaleString()}원</span>
+                  <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">${top.promo}</span>
+                </div>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${top.desc}</p>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-slate-50 rounded-lg p-2 text-center border border-slate-100"><div class="text-[11px] text-slate-500">칼로리</div><div class="text-sm font-bold text-slate-800">${top.calories} kcal</div></div>
+              <div class="bg-slate-50 rounded-lg p-2 text-center border border-slate-100"><div class="text-[11px] text-slate-500">당류</div><div class="text-sm font-bold text-slate-800">${top.sugar} g</div></div>
+              <div class="bg-slate-50 rounded-lg p-2 text-center border border-slate-100"><div class="text-[11px] text-slate-500">카페인</div><div class="text-sm font-bold text-rose-600">${top.caffeineMg} mg</div></div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs text-emerald-900">
+              <span class="font-bold">💡 핵심 추천 사유:</span>
+              ${bestMatchingAttrs.length > 0 ? bestMatchingAttrs.map(b => `중요하게 설정한 <strong>${b.label}(비중 ${b.weightShare}%)</strong>에서 목표(${b.target}) 대비 <strong>${b.similarity}%</strong> 일치`).join(', ') : '전반적인 맛 밸런스가 현재 설정과 가장 가깝습니다.'}
+            </div>
+            <div class="flex items-center justify-between pt-0.5">
+              <div class="flex flex-wrap gap-1.5">${top.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 font-medium">#${t}</span>`).join('')}</div>
+              <button onclick="openDetailModal('${top.id}')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline shrink-0 ml-2">가중치 계산 상세보기 →</button>
+            </div>
+          </div>
+          <div class="md:col-span-5 bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-center">
+            <div class="text-xs font-bold text-slate-700 mb-1">맛 프로필 레이더 비교</div>
+            ${generateRadarSVG(top.scores)}
+            <div class="flex items-center justify-center gap-4 text-[11px] mt-1">
+              <span class="flex items-center gap-1 text-indigo-700 font-semibold"><span class="w-2.5 h-2.5 bg-indigo-600/30 border border-indigo-600 inline-block"></span> 음료 실제 맛</span>
+              <span class="flex items-center gap-1 text-emerald-700 font-semibold"><span class="w-2.5 h-2.5 bg-emerald-500/20 border border-dashed border-emerald-600 inline-block"></span> 내 목표 입맛</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      listEl.innerHTML = scored.map((drink, index) => {
+        const rank = index + 1;
+        const scoreColor = drink.matchScore >= 85 ? 'text-emerald-600 bg-emerald-50 border-emerald-200' : drink.matchScore >= 70 ? 'text-indigo-600 bg-indigo-50 border-indigo-200' : 'text-slate-600 bg-slate-100 border-slate-200';
+        return `
+          <div class="bg-white rounded-xl p-4 border ${rank === 1 ? 'border-indigo-300 ring-1 ring-indigo-100' : 'border-slate-200'} shadow-xs hover:shadow-md transition">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+              <div class="flex items-start gap-3.5">
+                <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
+                  <img src="${getDrinkImageSrc(drink)}" ${getDrinkFallbackAttr(drink)} alt="${drink.name}" class="w-full h-full object-cover" />
+                  <div class="absolute top-1 left-1 px-1.5 py-0.5 rounded-md text-[11px] font-extrabold ${rank <= 3 ? 'bg-slate-900/90 text-white' : 'bg-white/95 text-slate-800'} shadow-xs">${rank}위</div>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">${drink.category}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${drink.packageType}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${drink.price.toLocaleString()}원</span>
+                    <span class="text-[11px] text-amber-600 font-semibold">${drink.promo}</span>
+                  </div>
+                  <h4 class="text-base font-bold text-slate-900 mt-1">${drink.name}</h4>
+                  <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${drink.desc}</p>
+                  <div class="text-[11px] text-slate-400 mt-1">${drink.brand} · ${drink.calories}kcal · 당 ${drink.sugar}g · <span class="font-semibold text-slate-600">카페인 ${drink.caffeineMg}mg</span></div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+                <div class="px-3 py-1.5 rounded-xl border ${scoreColor} text-right">
+                  <div class="text-[10px] font-semibold opacity-80">가중치 일치율</div>
+                  <div class="text-base font-extrabold leading-tight">${drink.matchScore.toFixed(1)}%</div>
+                </div>
+                <button onclick="openDetailModal('${drink.id}')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 transition">분석표</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-3 pt-3 border-t border-slate-100">
+              ${drink.breakdown.map(b => `
+                <div class="bg-slate-50/80 rounded-lg p-1.5">
+                  <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>${b.icon} ${b.label}</span><span class="font-bold text-slate-700">${b.actual}<span class="text-slate-400 font-normal">/${b.target}</span></span></div>
+                  <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width: ${b.actual * 10}%; background-color: ${b.color};"></div></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePref(attrKey, field, rawValue) {
+      const val = Number(rawValue);
+      userPrefs[attrKey][field] = val;
+      document.getElementById('activePresetBadge').textContent = '현재 모드: 사용자 직접 커스텀';
+      if (field === 'target') {
+        document.getElementById(`target-val-${attrKey}`).textContent = `${val} / 10`;
+        const slider = document.getElementById(`target-slider-${attrKey}`);
+        slider.style.background = `linear-gradient(to right, #4f46e5 ${val * 10}%, #e2e8f0 ${val * 10}%)`;
+      } else {
+        document.getElementById(`weight-val-${attrKey}`).textContent = `${val}%`;
+        const slider = document.getElementById(`weight-slider-${attr.key}`);
+        slider.style.background = `linear-gradient(to right, #059669 ${val}%, #e2e8f0 ${val}%)`;
+        updateWeightSummaryBar();
+      }
+      renderResults();
+    }
+
+    function applyPreset(presetKey) {
+      const preset = PRESETS[presetKey];
+      if (!preset) return;
+      ATTRIBUTES.forEach(attr => {
+        userPrefs[attr.key].target = preset.prefs[attr.key].target;
+        userPrefs[attr.key].weight = preset.prefs[attr.key].weight;
+      });
+      filterState.category = preset.filters.category;
+      filterState.packageType = preset.filters.packageType;
+      filterState.maxPrice = preset.filters.maxPrice;
+      filterState.maxCalories = preset.filters.maxCalories;
+      filterState.zeroCaffeine = preset.filters.zeroCaffeine;
+      filterState.zeroSugar = preset.filters.zeroSugar;
+
+      document.getElementById('maxPriceSlider').value = filterState.maxPrice;
+      document.getElementById('maxPriceLabel').textContent = filterState.maxPrice >= 4000 ? '제한 없음' : `${filterState.maxPrice.toLocaleString()}원 이하`;
+      document.getElementById('maxCalorieSlider').value = filterState.maxCalories;
+      document.getElementById('maxCalorieLabel').textContent = filterState.maxCalories >= 320 ? '제한 없음' : `${filterState.maxCalories} kcal 이하`;
+      document.getElementById('zeroCaffeineCheck').checked = filterState.zeroCaffeine;
+      document.getElementById('zeroSugarCheck').checked = filterState.zeroSugar;
+      document.getElementById('activePresetBadge').textContent = `적용된 프리셋: ${preset.name}`;
+
+      renderSliders();
+      renderFilterButtons();
+      renderResults();
+    }
+
+    function resetAllControls() {
+      ATTRIBUTES.forEach(attr => { userPrefs[attr.key] = { target: 5, weight: 50 }; });
+      userPrefs.caffeineLevel = { target: 6, weight: 60 };
+      filterState = { category: '전체', packageType: '전체', maxPrice: 4000, maxCalories: 320, zeroCaffeine: false, zeroSugar: false, search: '', sortBy: 'score' };
+      document.getElementById('maxPriceSlider').value = 4000;
+      document.getElementById('maxPriceLabel').textContent = '제한 없음';
+      document.getElementById('maxCalorieSlider').value = 320;
+      document.getElementById('maxCalorieLabel').textContent = '제한 없음';
+      document.getElementById('zeroCaffeineCheck').checked = false;
+      document.getElementById('zeroSugarCheck').checked = false;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = 'score';
+      document.getElementById('activePresetBadge').textContent = '현재 모드: 기본 초기화 상태';
+      renderSliders();
+      renderFilterButtons();
+      renderResults();
+    }
+
+    function selectCategory(cat) { filterState.category = cat; renderFilterButtons(); renderResults(); }
+    function selectPackage(pkg) { filterState.packageType = pkg; renderFilterButtons(); renderResults(); }
+
+    function handleFilterChange() {
+      const priceVal = Number(document.getElementById('maxPriceSlider').value);
+      filterState.maxPrice = priceVal;
+      document.getElementById('maxPriceLabel').textContent = priceVal >= 4000 ? '제한 없음' : `${priceVal.toLocaleString()}원 이하`;
+      const calVal = Number(document.getElementById('maxCalorieSlider').value);
+      filterState.maxCalories = calVal;
+      document.getElementById('maxCalorieLabel').textContent = calVal >= 320 ? '제한 없음' : `${calVal} kcal 이하`;
+      filterState.zeroCaffeine = document.getElementById('zeroCaffeineCheck').checked;
+      filterState.zeroSugar = document.getElementById('zeroSugarCheck').checked;
+      filterState.search = document.getElementById('searchInput').value;
+      filterState.sortBy = document.getElementById('sortSelect').value;
+      renderResults();
+    }
+
+    function openDetailModal(drinkId) {
+      const rawDrink = drinks.find(d => d.id === drinkId);
+      if (!rawDrink) return;
+      const drink = calculateDrinkMatch(rawDrink);
+      const modalContent = document.getElementById('detailModalContent');
+      modalContent.innerHTML = `
+        <div class="flex items-start justify-between pb-4 border-b border-slate-200">
+          <div class="flex items-center gap-3.5">
+            <img src="${getDrinkImageSrc(drink)}" ${getDrinkFallbackAttr(drink)} alt="${drink.name}" class="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0" />
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-600">${drink.category}</span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 text-white">${drink.packageType}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">${drink.price.toLocaleString()}원</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${drink.name}</h3>
+              <span class="text-xs text-slate-500">${drink.brand} · ${drink.promo}</span>
+            </div>
+          </div>
+          <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-700 text-2xl font-bold leading-none">&times;</button>
+        </div>
+        <div class="my-4 p-4 rounded-xl bg-slate-900 text-white flex items-center justify-between">
+          <div><div class="text-xs text-slate-300">최종 가중치 반영 일치 점수</div><div class="text-xs text-slate-400 mt-0.5">각 항목의 (목표-실제 일치도 × 사용자 가중치 비중) 합산</div></div>
+          <div class="text-3xl font-extrabold text-amber-400">${drink.matchScore.toFixed(1)}%</div>
+        </div>
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">항목별 정밀 가중치 산출 내역</h4>
+          ${drink.breakdown.map(b => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-slate-800">${b.icon} ${b.label}</span>
+                <span class="font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">설정 가중치: ${b.weight}% (전체 비중 ${b.weightShare}%)</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs text-slate-600 mb-2">
+                <div>내 목표치: <strong class="text-indigo-600">${b.target}점</strong></div>
+                <div>음료 실제치: <strong class="text-slate-900">${b.actual}점</strong></div>
+                <div class="text-right">항목 일치도: <strong class="text-slate-900">${b.similarity}%</strong></div>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width: ${b.similarity}%; background-color: ${b.color};"></div></div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="mt-5 pt-4 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+          <span>영양성분: ${drink.calories}kcal / 당류 ${drink.sugar}g / 카페인 ${drink.caffeineMg}mg</span>
+          <button onclick="closeDetailModal()" class="px-4 py-2 bg-slate-900 text-white font-semibold rounded-lg hover:bg-slate-800">닫기</button>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() { document.getElementById('detailModal').classList.add('hidden'); }
+
+    function openAddModal() {
+      const sliderBox = document.getElementById('newDrinkSliders');
+      sliderBox.innerHTML = ATTRIBUTES.map(attr => `
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="font-medium text-slate-700">${attr.icon} ${attr.short}</span><span id="new-val-${attr.key}" class="font-bold text-indigo-600">5</span></div>
+          <input type="range" id="new-input-${attr.key}" min="0" max="10" value="5" oninput="document.getElementById('new-val-${attr.key}').textContent = this.value" class="w-full accent-indigo-600">
+        </div>
+      `).join('');
+      document.getElementById('addModal').classList.remove('hidden');
+    }
+
+    function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+
+    function saveCustomDrink(e) {
+      e.preventDefault();
+      const name = document.getElementById('newDrinkName').value.trim();
+      const brand = document.getElementById('newDrinkBrand').value.trim();
+      const category = document.getElementById('newDrinkCategory').value;
+      const packageType = document.getElementById('newDrinkPackage').value;
+      const price = Number(document.getElementById('newDrinkPrice').value);
+      const calories = Number(document.getElementById('newDrinkCal').value);
+      const sugar = Number(document.getElementById('newDrinkSugar').value);
+      const caffeineMg = Number(document.getElementById('newDrinkCaf').value);
+      const desc = document.getElementById('newDrinkDesc').value.trim() || '사용자가 직접 등록한 편의점 음료입니다.';
+      const urlInput = document.getElementById('newDrinkImgUrl').value.trim();
+      const fileInput = document.getElementById('newDrinkFile');
+
+      const scores = {};
+      ATTRIBUTES.forEach(attr => { scores[attr.key] = Number(document.getElementById(`new-input-${attr.key}`).value); });
+
+      const finalizeAdd = (finalImgSrc) => {
+        const newDrink = {
+          id: 'custom-' + Date.now(),
+          name,
+          shortLabel: name.slice(0, 12),
+          brand,
+          category,
+          packageType,
+          volume: '직접등록',
+          price,
+          promo: '사용자 등록 제품',
+          emoji: '🥫',
+          colors: ['#4f46e5', '#06b6d4'],
+          customImage: finalImgSrc,
+          calories,
+          sugar,
+          caffeineMg,
+          scores,
+          tags: ['직접등록', packageType, category],
+          desc
+        };
+        drinks.unshift(newDrink);
+        closeAddModal();
+        document.getElementById('customDrinkForm').reset();
+        renderResults();
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(evt) { finalizeAdd(evt.target.result); };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finalizeAdd(urlInput);
+      }
+    }
+
+    window.addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') closeDetailModal();
+      if (e.target.id === 'addModal') closeAddModal();
+    });
+
+    renderSliders();
+    renderFilterButtons();
+    renderResults();
+  </script>
+</body>
+</html>
